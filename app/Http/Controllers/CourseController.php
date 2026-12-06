@@ -8,9 +8,30 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('courses.list', ['courses' => Course::all()]);
+        $user = $request->user();
+
+        $courses = $user->is_admin
+            ? Course::latest()->get()
+            : $user->courses()->latest()->get();
+
+        return view('courses.list', ['courses' => $courses]);
+    }
+
+    public function search(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $user = $request->user();
+
+        // Admins search all courses; normal users only their own
+        $query = $user->is_admin ? Course::query() : $user->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json($query->latest()->get());
     }
 
     public function create()
@@ -20,25 +41,30 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $course = $request->user()->courses()->create($request->validate($this->rules()));
 
         return redirect()
             ->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
     }
 
-    public function show(Course $course)
+    public function show(Request $request, Course $course)
     {
+        $this->authorizeCourse($request, $course);
+
         return view('courses.detail', ['course' => $course]);
     }
 
-    public function edit(Course $course)
+    public function edit(Request $request, Course $course)
     {
+        $this->authorizeCourse($request, $course);
+
         return view('courses.edit', ['course' => $course]);
     }
 
     public function update(Request $request, Course $course)
     {
+        $this->authorizeCourse($request, $course);
         $course->update($request->validate($this->rules()));
 
         return redirect()
@@ -46,13 +72,20 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
-    public function destroy(Course $course)
+    public function destroy(Request $request, Course $course)
     {
+        $this->authorizeCourse($request, $course);
         $course->delete();
 
         return redirect()
             ->route('courses.index')
             ->with('success', 'Course deleted successfully!');
+    }
+
+    private function authorizeCourse(Request $request, Course $course): void
+    {
+        $user = $request->user();
+        abort_unless($user->is_admin || $course->user_id === $user->id, 403);
     }
 
     private function rules(): array
