@@ -10,12 +10,12 @@ class CourseController extends Controller
 {
     public function index()
     {
-        return view('course.list', ['courses' => Course::all()]);
+        return view('courses.list', ['courses' => Course::all()]);
     }
 
     public function create()
     {
-        return view('course.create');
+        return view('courses.create');
     }
 
     public function store(Request $request)
@@ -29,12 +29,12 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
-        return view('course.detail', ['course' => $course]);
+        return view('courses.detail', ['course' => $course]);
     }
 
     public function edit(Course $course)
     {
-        return view('course.edit', ['course' => $course]);
+        return view('courses.edit', ['course' => $course]);
     }
 
     public function update(Request $request, Course $course)

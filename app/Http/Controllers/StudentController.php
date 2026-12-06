@@ -10,14 +10,14 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
+        return view('students.list', [
             'students' => Student::all(),
         ]);
     }
 
     public function create()
     {
-        return view('student.create');
+        return view('students.create');
     }
 
     public function store(Request $request)
@@ -31,12 +31,12 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        return view('student.detail', ['student' => $student]);
+        return view('students.detail', ['student' => $student]);
     }
 
     public function edit(Student $student)
     {
-        return view('student.edit', ['student' => $student]);
+        return view('students.edit', ['student' => $student]);
     }
 
     public function update(Request $request, Student $student)
